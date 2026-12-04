@@ -368,6 +368,7 @@ auto cmpAtom(std::string_view lhsAtom, std::string_view rhsAtom, AtomCompare cmp
                         ls  = (lhsAtom = lhs.substr(lp)).size();
                         rs  = (rhsAtom = rhs.substr(rp)).size();
                         end = std::min(ls, rs);
+                        x   = 0;
                         break;
                     }
                     if (res == std::strong_ordering::equal) {

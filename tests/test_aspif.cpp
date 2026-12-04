@@ -548,6 +548,42 @@ TEST_CASE("Test Basic", "[rule]") {
         CHECK(std::is_eq(cmpAtom("a(184467440737095516150)", "a(184467440737095516150)", cmp)));
         CHECK(std::is_lt(cmpAtom("a(2)", "a(184467440737095516150)", cmp)));
         CHECK(std::is_lt(cmpAtom("a(-12)", "a(-11)", cmp)));
+
+        CHECK(std::is_lt(cmpAtom("p(-5,7,-12)", "p(-5,10,0)", cmp)));
+        CHECK(std::is_gt(cmpAtom("p(-5,10,0)", "p(-5,7,-12)", cmp)));
+
+        CHECK(std::is_lt(cmpAtom("p(-001)", "p(001)", cmp)));
+        CHECK(std::is_gt(cmpAtom("p(001)", "p(-001)", cmp)));
+    }
+
+    SECTION("cmpAtomNaturalIsStrictWeakOrdering") {
+        auto cmp = AtomCompare::cmp_natural;
+
+        std::string_view a = "p(-1,-1,0)";
+        std::string_view b = "p(-1,0,-1)";
+
+        auto ab = cmpAtom(a, b, cmp);
+        auto ba = cmpAtom(b, a, cmp);
+        CHECK(std::is_eq(ab) == std::is_eq(ba));
+        CHECK(std::is_lt(ab) == std::is_gt(ba));
+
+        CHECK(std::is_lt(cmpAtom(a, b, cmp)));
+        CHECK(std::is_gt(cmpAtom(b, a, cmp)));
+
+        // General antisymmetry sweep over negative-number atoms.
+        const char* atoms[] = {
+            "p(-1,-1,0)", "p(-1,0,-1)", "p(-100,-100)", "p(-100,0,-100)",
+            "p(-1,-1)",   "p(-1,0)",    "p(-10,-1,0)",  "p(-10,0,-10)",
+        };
+        for (const auto* x : atoms) {
+            for (const auto* y : atoms) {
+                auto xy = cmpAtom(x, y, cmp);
+                auto yx = cmpAtom(y, x, cmp);
+                INFO("x=" << x << " y=" << y);
+                CHECK(std::is_eq(xy) == std::is_eq(yx));
+                CHECK(std::is_lt(xy) == std::is_gt(yx));
+            }
+        }
     }
 
     SECTION("cmpAtomArity") {
