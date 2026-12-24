@@ -45,7 +45,9 @@ FuncData* FuncData::newFunc(int32_t base, const IdSpan& args) {
 	FuncData* f = new (::operator new(nb)) FuncData;
 	f->base = base;
 	f->size = static_cast<uint32_t>(Potassco::size(args));
-	std::memcpy(f->args, begin(args), f->size * sizeof(Id_t));
+	if (f->size != 0) {
+		std::memcpy(f->args, begin(args), f->size * sizeof(Id_t));
+	}
 	return f;
 }
 void FuncData::destroy(FuncData* f) {

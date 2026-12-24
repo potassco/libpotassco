@@ -555,6 +555,14 @@ TEST_CASE("TheoryData", "[aspif]") {
 		REQUIRE(data.hasTerm(0));
 		REQUIRE(data.getTerm(0).type() == Theory_t::Number);
 	}
+	SECTION("Empty function and tuple arguments") {
+		IdSpan empty;
+		data.addTerm(2, "f");
+		data.addTerm(0, 2, empty);
+		data.addTerm(1, Tuple_t::Paren, empty);
+		REQUIRE(data.getTerm(0).size() == 0);
+		REQUIRE(data.getTerm(1).size() == 0);
+	}
 
 	SECTION("Visit theory") {
 		using Potassco::toSpan;
