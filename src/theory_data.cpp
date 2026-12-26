@@ -45,7 +45,7 @@ FuncData* FuncData::newFunc(int32_t base, const IdSpan& args) {
 	FuncData* f = new (::operator new(nb)) FuncData;
 	f->base = base;
 	f->size = static_cast<uint32_t>(Potassco::size(args));
-	std::memcpy(f->args, begin(args), f->size * sizeof(Id_t));
+	Potassco::empty(args) || std::memcpy(f->args, begin(args), f->size * sizeof(Id_t));
 	return f;
 }
 void FuncData::destroy(FuncData* f) {
@@ -102,7 +102,7 @@ TheoryTerm::iterator TheoryTerm::begin() const { return type() == Theory_t::Comp
 TheoryTerm::iterator TheoryTerm::end()   const { return type() == Theory_t::Compound ? func()->args + func()->size : 0; }
 
 TheoryElement::TheoryElement(const IdSpan& terms, Id_t c) : nTerms_(static_cast<uint32_t>(Potassco::size(terms))), nCond_(c != 0) {
-	std::memcpy(term_, Potassco::begin(terms), nTerms_ * sizeof(Id_t));
+	nTerms_ == 0u || std::memcpy(term_, Potassco::begin(terms), nTerms_ * sizeof(Id_t));
 	if (nCond_ != 0) { term_[nTerms_] = c; }
 }
 TheoryElement* TheoryElement::newElement(const IdSpan& terms, Id_t c) {
